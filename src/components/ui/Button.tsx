@@ -12,14 +12,20 @@ export default function Button({
   size = 'md',
   className,
   children,
+  style,
   ...props
 }: ButtonProps) {
+  const sizeStyles = {
+    sm: { padding: '6px 12px', fontSize: '14px', borderRadius: 'var(--radius-sm)' },
+    md: { padding: '10px 20px', fontSize: '14px', borderRadius: 'var(--radius-md)' },
+    lg: { padding: '12px 28px', fontSize: '16px', borderRadius: 'var(--radius-md)' },
+  }
+
   return (
     <button
       className={cn(
         'inline-flex items-center justify-center gap-2 font-semibold transition-all duration-200 cursor-pointer',
         'disabled:opacity-50 disabled:cursor-not-allowed',
-        // Variants
         variant === 'primary' &&
           'bg-primary text-white hover:bg-primary-hover shadow-[0_0_20px_var(--primary-glow)] hover:shadow-[0_0_30px_var(--primary-glow)]',
         variant === 'ghost' &&
@@ -28,12 +34,12 @@ export default function Button({
           'bg-success text-white hover:opacity-90',
         variant === 'danger' &&
           'bg-error text-white hover:opacity-90',
-        // Sizes
-        size === 'sm' && 'text-sm px-3 py-1.5 rounded-[var(--radius-sm)]',
-        size === 'md' && 'text-sm px-5 py-2.5 rounded-[var(--radius-md)]',
-        size === 'lg' && 'text-base px-7 py-3 rounded-[var(--radius-md)]',
         className
       )}
+      style={{
+        ...sizeStyles[size],
+        ...style
+      }}
       {...props}
     >
       {children}

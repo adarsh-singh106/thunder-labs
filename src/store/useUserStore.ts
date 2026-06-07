@@ -1,31 +1,31 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Language, Goal } from '../data/types'
+import type { UserProfile, Language, Goal } from '../data/types'
 
-interface UserStore {
-  onboardingComplete: boolean
-  knownLanguage: Language | null
-  goal: Goal | null
+interface UserStore extends UserProfile {
+  groqApiKey: string | null
   setProfile: (lang: Language, goal: Goal) => void
-  setLanguage: (lang: Language) => void
-  setGoal: (goal: Goal) => void
-  completeOnboarding: () => void
+  setApiKey: (key: string) => void
   reset: () => void
 }
 
 export const useUserStore = create<UserStore>()(
   persist(
     (set) => ({
+      knownLanguage: 'other',
+      goal: 'understand',
       onboardingComplete: false,
-      knownLanguage: null,
-      goal: null,
-      setProfile: (lang, goal) =>
-        set({ knownLanguage: lang, goal, onboardingComplete: true }),
-      setLanguage: (lang) => set({ knownLanguage: lang }),
-      setGoal: (goal) => set({ goal }),
-      completeOnboarding: () => set({ onboardingComplete: true }),
+      groqApiKey: null,
+      setProfile: (knownLanguage, goal) =>
+        set({ knownLanguage, goal, onboardingComplete: true }),
+      setApiKey: (key) => set({ groqApiKey: key }),
       reset: () =>
-        set({ onboardingComplete: false, knownLanguage: null, goal: null }),
+        set({
+          knownLanguage: 'other',
+          goal: 'understand',
+          onboardingComplete: false,
+          groqApiKey: null,
+        }),
     }),
     { name: 'thunderlabs-user' }
   )

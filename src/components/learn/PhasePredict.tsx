@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSound } from '../../hooks/useSound'
 import { motion } from 'framer-motion'
 import { CheckCircle2, XCircle, PartyPopper } from 'lucide-react'
 import type { Phase } from '../../data/types'
@@ -25,6 +26,7 @@ export default function PhasePredict({
   const { explanation, loading, error, fetchExplanation, reset } = useGroq()
   const { knownLanguage } = useUserStore()
   const { markComplete, markMCQResult } = useProgressStore()
+  const { playSound } = useSound()
 
   const mcq = phase.mcq
   if (!mcq) return null
@@ -42,10 +44,12 @@ export default function PhasePredict({
       setShowConfetti(true)
       markComplete(subtopicId)
       markMCQResult(subtopicId, true)
+      playSound('success')
       setTimeout(() => setShowConfetti(false), 3000)
     } else {
       setIsCorrect(false)
       markMCQResult(subtopicId, false)
+      playSound('pop')
       const correctOption = mcq.options.find((o) => o.isCorrect)
       fetchExplanation({
         concept: mcq.concept,
@@ -173,7 +177,7 @@ export default function PhasePredict({
               >
                 {option.id.toUpperCase()}
               </span>
-              <span style={{ flex: 1, fontFamily: 'var(--font-mono)' }}>{option.label}</span>
+              <span style={{ flex: 1, fontFamily: 'var(--font-mono)', wordBreak: 'break-word', overflowWrap: 'anywhere' }}>{option.label}</span>
               {selectedId === option.id && (
                 <motion.span
                   initial={{ scale: 0 }}

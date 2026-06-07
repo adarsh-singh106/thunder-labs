@@ -8,6 +8,7 @@ import Badge from '../components/ui/Badge'
 import ProgressRing from '../components/ui/ProgressRing'
 import { curriculum } from '../data/curriculum'
 import { useProgressStore } from '../store/useProgressStore'
+import { useScrollReveal } from '../hooks/useScrollReveal'
 
 // Map string icon names to Lucide components
 const iconMap: Record<string, any> = {
@@ -23,6 +24,7 @@ const iconMap: Record<string, any> = {
 
 export default function Learn() {
   const { getTopicProgress, getTotalCompleted } = useProgressStore()
+  useScrollReveal()
 
   // Calculate overall progress
   const totalSubtopics = curriculum
@@ -137,7 +139,7 @@ export default function Learn() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
             gap: 24,
           }}
         >
@@ -151,12 +153,15 @@ export default function Learn() {
             const content = (
               <Card
                 variant={isAvailable ? 'glow' : 'default'}
+                className={isAvailable ? 'glow-accent' : ''}
                 style={{
                   height: '100%',
                   opacity: isAvailable ? 1 : 0.6,
                   position: 'relative',
                   display: 'flex',
                   flexDirection: 'column',
+                  overflow: 'hidden',
+                  transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s',
                 }}
               >
                 {!isAvailable && (
@@ -263,9 +268,12 @@ export default function Learn() {
             return (
               <motion.div
                 key={topic.id}
+                className="scroll-reveal"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
+                style={{ transitionDelay: `${i * 0.08}s` }}
+                whileHover={isAvailable ? { y: -4, scale: 1.02 } : {}}
               >
                 {isAvailable ? (
                   <Link

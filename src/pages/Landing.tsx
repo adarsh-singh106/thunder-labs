@@ -16,6 +16,7 @@ import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import Badge from '../components/ui/Badge'
 import { useUserStore } from '../store/useUserStore'
+import { useScrollReveal } from '../hooks/useScrollReveal'
 
 const fadeUp = {
   initial: { opacity: 0, y: 30 },
@@ -44,6 +45,7 @@ const topicPreviews = [
 export default function Landing() {
   const { onboardingComplete } = useUserStore()
   const startLink = onboardingComplete ? '/learn' : '/onboarding'
+  useScrollReveal()
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg-base)' }}>
@@ -74,6 +76,28 @@ export default function Landing() {
               'radial-gradient(ellipse at center, black 30%, transparent 70%)',
           }}
         />
+
+        {/* Floating glow orbs */}
+        <div style={{
+          position: 'absolute',
+          top: '-100px',
+          left: '20%',
+          width: 350,
+          height: 350,
+          background: 'radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%)',
+          filter: 'blur(40px)',
+          pointerEvents: 'none',
+        }} />
+        <div style={{
+          position: 'absolute',
+          bottom: '-50px',
+          right: '15%',
+          width: 300,
+          height: 300,
+          background: 'radial-gradient(circle, rgba(167, 139, 250, 0.14) 0%, transparent 70%)',
+          filter: 'blur(40px)',
+          pointerEvents: 'none',
+        }} />
 
         {/* Center glow */}
         <div
@@ -243,7 +267,7 @@ export default function Landing() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
             gap: 24,
           }}
         >
@@ -271,6 +295,8 @@ export default function Landing() {
               key={card.title}
               {...stagger}
               transition={{ delay: i * 0.15, duration: 0.5 }}
+              className="scroll-reveal"
+              style={{ transitionDelay: `${i * 0.1}s` }}
             >
               <Card
                 variant="glow"

@@ -70,25 +70,25 @@
    Color Tokens — Light Theme
    ============================================ */
 [data-theme="light"] {
-  --bg-base:        #fafafa;
-  --bg-surface:     #ffffff;
-  --bg-elevated:    #f4f4f8;
-  --border:         #e2e2f0;
-  --border-bright:  #c7c7e8;
+  --bg-base:        #f1f5f9;  /* Soft slate-100 for background */
+  --bg-surface:     #ffffff;  /* Keep cards white for contrast */
+  --bg-elevated:    #e2e8f0;  /* slate-200 */
+  --border:         #cbd5e1;  /* slate-300 */
+  --border-bright:  #94a3b8;  /* slate-400 */
 
-  --primary:        #6366f1;
-  --primary-hover:  #4f52e0;
-  --primary-glow:   rgba(99, 102, 241, 0.12);
+  --primary:        #4f46e5;  /* Deeper indigo */
+  --primary-hover:  #4338ca;
+  --primary-glow:   rgba(79, 70, 229, 0.12);
 
-  --accent:         #7c3aed;
+  --accent:         #7c3aed;  /* Rich violet */
   --accent-soft:    rgba(124, 58, 237, 0.08);
 
-  --text-primary:   #0f0f1a;
-  --text-secondary: #4a4a6a;
-  --text-muted:     #9090b0;
+  --text-primary:   #0f172a;  /* slate-900 (softer than pure black) */
+  --text-secondary: #334155;  /* slate-700 */
+  --text-muted:     #64748b;  /* slate-500 */
 
-  --code-bg:        #f0f0fa;
-  --code-border:    #dcdcf0;
+  --code-bg:        #f8fafc;  /* slate-50 */
+  --code-border:    #e2e8f0;
 
   --success:        #059669;
   --success-soft:   rgba(5, 150, 105, 0.08);
@@ -117,6 +117,8 @@ html {
 body {
   font-family: var(--font-sans);
   background-color: var(--bg-base);
+  background-image: radial-gradient(circle at 2px 2px, var(--border) 1px, transparent 0);
+  background-size: 32px 32px;
   color: var(--text-primary);
   line-height: 1.6;
   min-height: 100vh;
@@ -199,8 +201,16 @@ body {
 }
 
 .animate-pulse-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
+  animation: pulseGlow 4s ease-in-out infinite alternate;
 }
+
+@media (min-width: 768px) {
+  .concept-main {
+    margin-left: 280px;
+    padding-left: 48px !important;
+  }
+}
+
 
 /* ============================================
    Utility Classes
@@ -220,6 +230,18 @@ body {
   box-shadow: 0 0 30px var(--primary-glow), 0 0 60px rgba(99, 102, 241, 0.05);
 }
 
+.glow-accent {
+  box-shadow: 0 0 30px rgba(167, 139, 250, 0.15), 0 0 60px rgba(167, 139, 250, 0.05);
+}
+
+.glow-success {
+  box-shadow: 0 0 30px rgba(16, 185, 129, 0.15), 0 0 60px rgba(16, 185, 129, 0.05);
+}
+
+.glow-warning {
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.15);
+}
+
 .text-gradient {
   background: linear-gradient(135deg, var(--primary), var(--accent));
   -webkit-background-clip: text;
@@ -235,6 +257,55 @@ body {
 /* Skeleton loading */
 .skeleton {
   border-radius: var(--radius-md);
+}
+
+/* Responsive Utilities */
+.hidden {
+  display: none !important;
+}
+
+@media (min-width: 768px) {
+  .md\:hidden {
+    display: none !important;
+  }
+  .md\:flex {
+    display: flex !important;
+  }
+}
+
+/* ============================================
+   Scroll Reveal Animations
+   ============================================ */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scroll-reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.scroll-reveal.from-left {
+  transform: translateX(-30px);
+}
+
+.scroll-reveal.from-right {
+  transform: translateX(30px);
+}
+
+.scroll-reveal.from-left.visible,
+.scroll-reveal.from-right.visible {
+  transform: translateX(0);
+}
+
+.scroll-reveal.scale-in {
+  transform: scale(0.95);
+}
+
+.scroll-reveal.scale-in.visible {
+  transform: scale(1);
 }
 
 /* Reduce motion */

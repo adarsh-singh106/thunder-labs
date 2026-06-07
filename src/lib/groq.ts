@@ -1,5 +1,5 @@
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
-const GROQ_MODEL = 'llama-3.1-70b-versatile'
+const GROQ_MODEL = 'llama-3.3-70b-versatile'
 
 export async function getWrongAnswerExplanation(params: {
   concept: string
@@ -25,11 +25,20 @@ Line 1: Why the student's answer made intuitive sense (validate their thinking, 
 Line 2: The specific JavaScript rule or behavior they are missing (be precise and technical)
 Line 3: A one-sentence memory hook they can use to remember this rule forever`
 
-  const apiKey = import.meta.env.VITE_GROQ_API_KEY
+  const storeData = localStorage.getItem('thunderlabs-user')
+  let storeApiKey = null
+  if (storeData) {
+    try {
+      storeApiKey = JSON.parse(storeData).state.groqApiKey
+    } catch (e) {}
+  }
+  const apiKey = storeApiKey || import.meta.env.VITE_GROQ_API_KEY
 
   if (!apiKey) {
-    throw new Error('VITE_GROQ_API_KEY is not set. Add it to your .env.local file.')
+    throw new Error('API Key missing. Click "Settings" in the navbar to add your Groq API Key.')
   }
+
+  console.log('[ThunderLabs] Calling Groq API...')
 
   const response = await fetch(GROQ_API_URL, {
     method: 'POST',
@@ -40,15 +49,23 @@ Line 3: A one-sentence memory hook they can use to remember this rule forever`
     body: JSON.stringify({
       model: GROQ_MODEL,
       messages: [{ role: 'user', content: prompt }],
-      max_tokens: 200,
+      max_tokens: 500,
       temperature: 0.4,
     }),
   })
 
   if (!response.ok) {
-    throw new Error(`Groq API error: ${response.status} ${response.statusText}`)
+    const errorData = await response.json().catch(() => ({}))
+    console.error('Groq API Error Details:', errorData)
+    throw new Error(`Groq API error: ${response.status} ${errorData.error?.message || response.statusText}`)
   }
 
   const data = await response.json()
-  return data.choices[0].message.content
+  console.log('[ThunderLabs] Groq response:', data)
+
+  const content = data.choices?.[0]?.message?.content
+  if (!content) {
+    throw new Error('AI returned empty response')
+  }
+  return content
 }

@@ -110,12 +110,11 @@ export default function Concept() {
         <main
           style={{
             flex: 1,
-            marginLeft: 0,
             padding: '0 24px 100px',
-            maxWidth: 800,
+            maxWidth: 1200,
             width: '100%',
           }}
-          className="md:ml-[280px]" // Push past sidebar on desktop
+          className="concept-main" // Uses CSS media query in index.css to push past sidebar
         >
           {/* Mobile sidebar toggle */}
           <button

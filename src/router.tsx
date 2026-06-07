@@ -12,4 +12,12 @@ export const router = createBrowserRouter([
   { path: '/learn/js/:topicId',                   element: <Concept /> },
   { path: '/learn/js/:topicId/:subtopicId',       element: <Concept /> },
   { path: '*',                                    element: <NotFound /> },
-])
+], {
+  future: {
+    v7_relativeSplatPath: true,
+    v7_fetcherPersist: true,
+    v7_normalizeFormMethod: true,
+    v7_partialHydration: true,
+    v7_skipActionErrorRevalidation: true,
+  }
+})

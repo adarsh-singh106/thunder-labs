@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Play, Pause, RotateCcw, SkipForward, Footprints } from 'lucide-react';
+import { useSound } from '../../hooks/useSound';
 
 const TOTAL_STEPS = 7;
 const STEP_INTERVAL = 2000;
@@ -166,10 +167,11 @@ export default function ScopeAnim() {
   const [currentStep, setCurrentStep] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isStepMode, setIsStepMode] = useState(false);
+  const { playSound } = useSound();
 
   const advance = useCallback(() => {
-    setCurrentStep((s) => { if (s >= TOTAL_STEPS - 1) { setIsPlaying(false); return s; } return s + 1; });
-  }, []);
+    setCurrentStep((s) => { if (s >= TOTAL_STEPS - 1) { setIsPlaying(false); playSound('success'); return s; } playSound('tick'); return s + 1; });
+  }, [playSound]);
 
   useEffect(() => {
     if (!isPlaying || isStepMode) return;
@@ -177,9 +179,9 @@ export default function ScopeAnim() {
     return () => clearInterval(id);
   }, [isPlaying, isStepMode, advance]);
 
-  const replay = () => { setCurrentStep(0); setIsPlaying(false); };
-  const togglePlay = () => { if (currentStep >= TOTAL_STEPS - 1) setCurrentStep(0); setIsPlaying((p) => !p); };
-  const nextStep = () => { if (currentStep < TOTAL_STEPS - 1) setCurrentStep((s) => s + 1); };
+  const replay = () => { playSound('pop'); setCurrentStep(0); setIsPlaying(false); };
+  const togglePlay = () => { playSound('pop'); if (currentStep >= TOTAL_STEPS - 1) setCurrentStep(0); setIsPlaying((p) => !p); };
+  const nextStep = () => { if (currentStep < TOTAL_STEPS - 1) { playSound('tick'); setCurrentStep((s) => s + 1); } };
 
   const step = steps[currentStep];
 
@@ -198,7 +200,7 @@ export default function ScopeAnim() {
       </div>
 
       {/* SVG */}
-      <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
+      <div style={{ position: 'relative', background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', overflow: 'hidden' }}>
         <svg viewBox="0 0 800 400" style={{ width: '100%', height: 'auto', display: 'block' }}>
           {/* Scopes */}
           <AnimatePresence>
@@ -287,14 +289,17 @@ export default function ScopeAnim() {
             Step {currentStep + 1} / {TOTAL_STEPS}
           </text>
         </svg>
+        {/* Cinematic caption overlay */}
+        <div style={{ position: 'absolute', bottom: 24, left: '50%', transform: 'translateX(-50%)', width: '90%', maxWidth: 600, pointerEvents: 'none', zIndex: 10 }}>
+          <AnimatePresence mode="wait">
+            <motion.div key={currentStep} initial={{ opacity: 0, y: 20, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -20, scale: 0.95 }} transition={{ type: 'spring', stiffness: 400, damping: 30 }} style={{ padding: '16px 24px', background: 'rgba(15, 23, 42, 0.85)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 10px 30px rgba(0,0,0,0.3)', textAlign: 'center' }}>
+              <p style={{ margin: 0, fontSize: '16px', fontWeight: 600, color: '#f8fafc', lineHeight: 1.5 }}>
+                {step.caption}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
-
-      {/* Caption */}
-      <AnimatePresence mode="wait">
-        <motion.div key={currentStep} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }} style={{ padding: '10px 16px', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', fontSize: '14px', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-          {step.caption}
-        </motion.div>
-      </AnimatePresence>
 
       {/* Controls */}
       <div style={{ display: 'flex', gap: '8px', padding: '12px', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', flexWrap: 'wrap' }}>
