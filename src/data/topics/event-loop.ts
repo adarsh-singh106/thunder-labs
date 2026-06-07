@@ -53,18 +53,20 @@ console.log("4");`,
         },
         {
           type: 'predict',
-          mcq: {
-            question: 'What is the correct order of execution priorities in the Event Loop?',
-            codeSnippet: `// Concept Check`,
-            options: [
-              { id: 'a', label: 'Call Stack → Macrotask Queue → Microtask Queue', isCorrect: false },
-              { id: 'b', label: 'Call Stack → Microtask Queue → Macrotask Queue', isCorrect: true },
-              { id: 'c', label: 'Microtask Queue → Call Stack → Macrotask Queue', isCorrect: false },
-              { id: 'd', label: 'They all execute at the exact same time', isCorrect: false }
-            ],
-            explanation: 'The Call Stack (synchronous code) must empty first. Then, the Event Loop processes the entire Microtask Queue (Promises). Finally, it processes one task from the Macrotask Queue (Timeouts/Intervals).',
-            concept: 'Event Loop Priorities'
-          }
+          mcqs: [
+            {
+              question: 'What is the correct order of execution priorities in the Event Loop?',
+              codeSnippet: `// Concept Check`,
+              options: [
+                { id: 'a', label: 'Call Stack → Macrotask Queue → Microtask Queue', isCorrect: false },
+                { id: 'b', label: 'Call Stack → Microtask Queue → Macrotask Queue', isCorrect: true },
+                { id: 'c', label: 'Microtask Queue → Call Stack → Macrotask Queue', isCorrect: false },
+                { id: 'd', label: 'They all execute at the exact same time', isCorrect: false }
+              ],
+              explanation: 'The Call Stack (synchronous code) must empty first. Then, the Event Loop processes the entire Microtask Queue (Promises). Finally, it processes one task from the Macrotask Queue (Timeouts/Intervals).',
+              concept: 'Event Loop Priorities'
+            }
+          ]
         }
       ]
     }

@@ -1,10 +1,12 @@
+import React, { lazy, Suspense } from 'react'
 import { motion } from 'framer-motion'
-import { lazy, Suspense } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism'
+import { AlertTriangle, Info, Lightbulb, Zap } from 'lucide-react'
 import type { Phase } from '../../data/types'
 import Button from '../ui/Button'
+import CodeChallenge from './challenges/CodeChallenge'
 
 // Lazy load animation components
 const animations: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
@@ -14,6 +16,7 @@ const animations: Record<string, React.LazyExoticComponent<React.ComponentType>>
   BinaryFloatAnim: lazy(() => import('../animations/BinaryFloatAnim')),
   ScopeAnim: lazy(() => import('../animations/ScopeAnim')),
   EventLoopSandbox: lazy(() => import('../animations/EventLoopSandbox')),
+  FormValidationAnim: lazy(() => import('../animations/FormValidationAnim')),
 }
 
 interface PhaseExplainProps {
@@ -22,7 +25,8 @@ interface PhaseExplainProps {
 }
 
 export default function PhaseExplain({ phase, onNext }: PhaseExplainProps) {
-  const AnimComponent = phase.animationKey ? animations[phase.animationKey] : null
+  // Legacy fallback for top-level animationKey
+  const LegacyAnimComponent = phase.animationKey ? animations[phase.animationKey] : null
 
   return (
     <motion.div
@@ -49,20 +53,88 @@ export default function PhaseExplain({ phase, onNext }: PhaseExplainProps) {
               strong: ({ node, ...props }) => (
                 <strong style={{ color: 'var(--text-primary)', fontWeight: 700 }} {...props} />
               ),
-              blockquote: ({ node, ...props }) => (
-                <blockquote style={{ borderLeft: '4px solid var(--accent)', fontStyle: 'italic', background: 'var(--accent-soft)', padding: '20px 24px', borderRadius: '0 12px 12px 0', margin: '32px 0', color: 'var(--text-primary)' }} {...props} />
-              ),
-              ul: ({ node, ...props }) => (
-                <ul style={{ listStyleType: 'disc', paddingLeft: 24, marginBottom: 24 }} {...props} />
-              ),
-              li: ({ node, ...props }) => (
-                <li style={{ marginBottom: 12 }} {...props} />
-              ),
+              blockquote: ({ node, children, ...props }) => {
+                const text = String(children)
+                let type = 'quote'
+                let color = 'var(--accent)'
+                let bg = 'var(--accent-soft)'
+                let Icon = Info
+
+                if (text.includes('[!NOTE]') || text.includes('[!INFO]')) { type = 'note'; color = '#3b82f6'; bg = 'rgba(59, 130, 246, 0.1)'; Icon = Info }
+                else if (text.includes('[!WARNING]')) { type = 'warning'; color = '#f59e0b'; bg = 'rgba(245, 158, 11, 0.1)'; Icon = AlertTriangle }
+                else if (text.includes('[!IMPORTANT]')) { type = 'important'; color = '#8b5cf6'; bg = 'rgba(139, 92, 246, 0.1)'; Icon = Zap }
+                else if (text.includes('[!TIP]')) { type = 'tip'; color = '#10b981'; bg = 'rgba(16, 185, 129, 0.1)'; Icon = Lightbulb }
+
+                if (type !== 'quote') {
+                  const content = React.Children.map(children, child => {
+                    if (typeof child === 'string') return child.replace(/\[!(NOTE|INFO|WARNING|IMPORTANT|TIP)\]/g, '')
+                    if (React.isValidElement(child) && (child.props as any).children) {
+                      return React.cloneElement(child as React.ReactElement<any>, {
+                        children: String((child.props as any).children).replace(/\[!(NOTE|INFO|WARNING|IMPORTANT|TIP)\]/g, '')
+                      })
+                    }
+                    return child
+                  })
+                  
+                  return (
+                    <div style={{ display: 'flex', gap: 16, background: bg, borderLeft: `4px solid ${color}`, padding: '20px 24px', borderRadius: '0 12px 12px 0', margin: '32px 0' }}>
+                      <Icon color={color} size={24} style={{ flexShrink: 0, marginTop: 4 }} />
+                      <div style={{ color: 'var(--text-primary)', fontSize: 17 }}>{content}</div>
+                    </div>
+                  )
+                }
+
+                return (
+                  <blockquote style={{ borderLeft: '4px solid var(--accent)', fontStyle: 'italic', background: 'var(--accent-soft)', padding: '20px 24px', borderRadius: '0 12px 12px 0', margin: '32px 0', color: 'var(--text-primary)' }} {...props}>
+                    {children}
+                  </blockquote>
+                )
+              },
               code: ({ node, ...props }) => {
                 const match = /inline/.exec(props.className || '')
-                const language = match ? '' : (props.className?.replace('language-', '') || 'javascript')
+                const language = match ? '' : (props.className?.replace('language-', '') || '')
                 
-                return !match && String(props.children).includes('\n') ? (
+                // --- INLINE ANIMATION INTERCEPTION ---
+                if (language === 'animation') {
+                  const animKey = String(props.children).trim()
+                  const Anim = animations[animKey]
+                  if (Anim) {
+                    return (
+                      <div style={{ margin: '40px 0', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', overflow: 'hidden', background: 'var(--bg-surface)' }}>
+                        <Suspense fallback={<div className="animate-shimmer" style={{ height: 400 }} />}>
+                          <Anim />
+                        </Suspense>
+                      </div>
+                    )
+                  }
+                  return <div style={{ color: 'var(--error)' }}>Animation {animKey} not found.</div>
+                }
+
+                // --- INLINE LAB INTERCEPTION ---
+                if (language === 'lab') {
+                  return (
+                    <div style={{ margin: '40px 0' }}>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <Zap size={14} /> Interactive Lab
+                      </div>
+                      <CodeChallenge starterCode={String(props.children).trim()} isSandbox={true} />
+                    </div>
+                  )
+                }
+
+                // --- INLINE MERMAID INTERCEPTION ---
+                if (language === 'mermaid') {
+                  const MermaidComponent = lazy(() => import('./MermaidRenderer'))
+                  return (
+                    <div style={{ margin: '40px 0', padding: 24, borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', background: 'var(--bg-elevated)', display: 'flex', justifyContent: 'center' }}>
+                      <Suspense fallback={<div className="animate-shimmer" style={{ height: 200, width: '100%' }} />}>
+                        <MermaidComponent chart={String(props.children).trim()} />
+                      </Suspense>
+                    </div>
+                  )
+                }
+                
+                return !match && String(props.children).includes('\\n') ? (
                   <div style={{ margin: '32px 0', borderRadius: 'var(--radius-lg)', overflow: 'hidden', boxShadow: '0 10px 30px rgba(0,0,0,0.1)' }}>
                     <div style={{ background: '#1e1e1e', padding: '10px 16px', display: 'flex', gap: 6, borderBottom: '1px solid #333' }}>
                       <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#ff5f56' }} />
@@ -70,13 +142,12 @@ export default function PhaseExplain({ phase, onNext }: PhaseExplainProps) {
                       <div style={{ width: 10, height: 10, borderRadius: '50%', background: '#27c93f' }} />
                     </div>
                     <SyntaxHighlighter
-                      language={language}
-                      style={vscDarkPlus}
+                      language={language || 'javascript'}
+                      style={vscDarkPlus as any}
                       customStyle={{ margin: 0, padding: '20px 24px', background: '#1e1e1e', fontSize: 15, fontFamily: 'var(--font-mono)' }}
                       PreTag="div"
-                      {...props}
                     >
-                      {String(props.children).replace(/\n$/, '')}
+                      {String(props.children).replace(/\\n$/, '')}
                     </SyntaxHighlighter>
                   </div>
                 ) : (
@@ -103,29 +174,11 @@ export default function PhaseExplain({ phase, onNext }: PhaseExplainProps) {
         </div>
       )}
 
-      {/* Animation */}
-      {AnimComponent && (
-        <div
-          style={{
-            marginBottom: 32,
-            borderRadius: 'var(--radius-lg)',
-            border: '1px solid var(--border)',
-            overflow: 'hidden',
-            background: 'var(--bg-surface)',
-          }}
-        >
-          <Suspense
-            fallback={
-              <div
-                className="animate-shimmer"
-                style={{
-                  height: 400,
-                  borderRadius: 'var(--radius-lg)',
-                }}
-              />
-            }
-          >
-            <AnimComponent />
+      {/* Legacy Top-Level Animation (if any) */}
+      {LegacyAnimComponent && (
+        <div style={{ marginBottom: 32, borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', overflow: 'hidden', background: 'var(--bg-surface)' }}>
+          <Suspense fallback={<div className="animate-shimmer" style={{ height: 400 }} />}>
+            <LegacyAnimComponent />
           </Suspense>
         </div>
       )}

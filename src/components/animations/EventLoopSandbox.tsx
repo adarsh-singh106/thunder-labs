@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Play, Pause, RotateCcw, FastForward, PlayCircle } from 'lucide-react'
+import { Play, Pause, RotateCcw, FastForward } from 'lucide-react'
 import { useSound } from '../../hooks/useSound'
 
 interface Frame {

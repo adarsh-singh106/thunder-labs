@@ -32,15 +32,11 @@ export function runUserCode(code: string): RunResult {
 
   try {
     // eslint-disable-next-line no-new-func
-    const fn = new Function(code)
+    const fn = new Function('output', code)
     
-    // Execute with timeout protection
-    const timeoutId = setTimeout(() => {
-      throw new Error('Code execution timed out (3 seconds)')
-    }, 3000)
-    
-    fn()
-    clearTimeout(timeoutId)
+    // Execute code synchronously
+    fn(logs)
+
     
     return { output: logs, error: null }
   } catch (e) {

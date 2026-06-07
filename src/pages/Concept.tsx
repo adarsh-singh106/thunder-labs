@@ -4,8 +4,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Menu } from 'lucide-react'
 
 import { curriculum } from '../data/curriculum'
-import type { Topic, Subtopic } from '../data/types'
+
 import { useProgressStore } from '../store/useProgressStore'
+
 
 import Navbar from '../components/layout/Navbar'
 import Sidebar from '../components/layout/Sidebar'
@@ -58,11 +59,6 @@ export default function Concept() {
   }
 
   const handlePhaseChange = (newPhase: number) => {
-    // Soft enforce: warn but allow skipping
-    if (newPhase > currentPhase && !completedPhases[currentPhase]) {
-      // Optional: Add a toast notification here
-      console.log('You should complete the current phase first!')
-    }
     setCurrentPhase(newPhase)
   }
 

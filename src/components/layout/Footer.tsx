@@ -60,7 +60,7 @@ export default function Footer() {
         {/* Links */}
         <div style={{ display: 'flex', gap: 24 }}>
           <a
-            href="https://github.com"
+            href="https://github.com/adarsh-strike/01-hackathon"
             target="_blank"
             rel="noopener noreferrer"
             style={{

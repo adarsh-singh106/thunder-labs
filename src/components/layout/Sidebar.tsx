@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router-dom'
-import { ChevronRight, CheckCircle2, Lock, ChevronDown, Zap } from 'lucide-react'
+import { CheckCircle2, Lock, ChevronDown, Zap } from 'lucide-react'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useProgressStore } from '../../store/useProgressStore'

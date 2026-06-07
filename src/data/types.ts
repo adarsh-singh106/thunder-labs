@@ -21,13 +21,53 @@ export interface MCQ {
   concept: string
 }
 
+export type ChallengeType = 'code' | 'fill-blanks' | 'find-bug' | 'drag-drop'
+
+export interface CodeTask {
+  starterCode: string
+  expectedOutput?: string
+  testCode?: string
+  hints?: string[]
+}
+
+export interface FillBlanksTask {
+  template: string
+  answers: string[]
+  options?: string[]
+}
+
+export interface FindBugTask {
+  code: string
+  errorLine: number
+  fix: string
+}
+
+export interface DragDropTask {
+  items: string[]
+  correctOrder: string[]
+}
+export interface Challenge {
+  id: string
+  type: ChallengeType
+  instruction: string
+  codeTask?: CodeTask
+  blankTask?: FillBlanksTask
+  bugTask?: FindBugTask
+  dragTask?: DragDropTask
+  hint?: string
+  explanation?: string
+}
+
 export interface Phase {
   type: 'explain' | 'try' | 'predict'
   content?: string
   animationKey?: string
+  // Legacy fields (optional, to avoid breaking existing data until we migrate it all)
   starterCode?: string
   expectedOutput?: string
-  mcq?: MCQ
+  // New fields
+  challenges?: Challenge[]
+  mcqs?: MCQ[]
 }
 
 export interface Subtopic {

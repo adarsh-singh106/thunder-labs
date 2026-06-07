@@ -3,6 +3,7 @@ import introduction from './topics/introduction'
 import variables from './topics/variables'
 import datatypes from './topics/datatypes'
 import operators from './topics/operators'
+import controlFlow from './topics/control-flow'
 import numbersStrings from './topics/numbers-strings'
 
 export const curriculum: Topic[] = [
@@ -10,6 +11,7 @@ export const curriculum: Topic[] = [
   variables,
   datatypes,
   operators,
+  controlFlow,
   numbersStrings,
   {
     id: 'functions-scope',

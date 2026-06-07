@@ -1,13 +1,11 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Zap, Menu, X, Code2, Settings } from 'lucide-react'
+import { Zap, Menu, X as CloseIcon, Code2, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ThemeToggle from '../ui/ThemeToggle'
-import SettingsModal from './SettingsModal'
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [settingsOpen, setSettingsOpen] = useState(false)
   const location = useLocation()
 
   const navLinks = [
@@ -34,12 +32,12 @@ export default function Navbar() {
             height: 64,
             width: '100%',
             maxWidth: 1000,
-            background: 'var(--bg-elevated)',
+            background: 'rgba(15, 23, 42, 0.6)',
             backdropFilter: 'blur(20px)',
             WebkitBackdropFilter: 'blur(20px)',
             borderRadius: 32,
-            border: '1px solid var(--border-bright)',
-            boxShadow: '0 10px 40px rgba(0, 0, 0, 0.15), 0 0 20px rgba(99, 102, 241, 0.08)',
+            border: '1px solid rgba(255,255,255,0.1)',
+            boxShadow: '0 10px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.1)',
             pointerEvents: 'auto', // re-enable clicks on the header itself
             position: 'relative',
           }}
@@ -119,42 +117,36 @@ export default function Navbar() {
                 )
               })}
               
-              <div style={{ width: 1, height: 24, background: 'var(--border)', margin: '0 8px' }} />
-              
-              <button
-                onClick={() => setSettingsOpen(true)}
-                style={{
-                  padding: 8,
-                  color: 'var(--text-secondary)',
-                  background: 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  transition: 'color 0.2s',
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
-                onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-secondary)'}
-                title="Settings & API Key"
-              >
-                <Settings size={20} />
-              </button>
-              
-              <ThemeToggle />
               
               <a
-                href="https://github.com"
+                href="https://x.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
                   padding: 8,
-                  color: 'var(--text-secondary)',
+                  color: 'rgba(255,255,255,0.6)',
                   display: 'flex',
                   alignItems: 'center',
                   transition: 'color 0.2s',
                 }}
-                onMouseEnter={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
-                onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-secondary)'}
+                onMouseEnter={(e) => e.currentTarget.style.color = '#ffffff'}
+                onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.6)'}
+              >
+                <MessageCircle size={20} />
+              </a>
+              <a
+                href="https://github.com/adarsh-strike/01-hackathon"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  padding: 8,
+                  color: 'rgba(255,255,255,0.6)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  transition: 'color 0.2s',
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.color = '#ffffff'}
+                onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.6)'}
               >
                 <Code2 size={20} />
               </a>
@@ -172,7 +164,7 @@ export default function Navbar() {
                 cursor: 'pointer',
               }}
             >
-              {mobileOpen ? <X size={24} /> : <Menu size={24} />}
+              {mobileOpen ? <CloseIcon size={24} /> : <Menu size={24} />}
             </button>
           </div>
 
@@ -225,27 +217,6 @@ export default function Navbar() {
                   
                   <div style={{ height: 1, background: 'var(--border)', margin: '4px 0' }} />
 
-                  <button
-                    onClick={() => {
-                      setMobileOpen(false)
-                      setSettingsOpen(true)
-                    }}
-                    style={{
-                      padding: '12px 20px',
-                      borderRadius: 16,
-                      background: 'transparent',
-                      color: 'var(--text-primary)',
-                      textAlign: 'left',
-                      border: 'none',
-                      fontWeight: 600,
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 12,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <Settings size={20} /> Settings
-                  </button>
                   
                   <div style={{ padding: '12px 20px', display: 'flex', alignItems: 'center', gap: 12 }}>
                     <ThemeToggle />
@@ -258,7 +229,6 @@ export default function Navbar() {
         </header>
       </div>
 
-      <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>
   )
 }

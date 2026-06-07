@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { Copy, Check } from 'lucide-react'
 import { useState } from 'react'
+import ReactMarkdown from 'react-markdown'
 
 interface AIExplanationProps {
   explanation: string | null
@@ -78,8 +79,6 @@ export default function AIExplanation({
 
   if (!explanation) return null
 
-  const lines = explanation.split('\n').filter((l) => l.trim())
-
   const handleCopy = () => {
     navigator.clipboard.writeText(explanation)
     setCopied(true)
@@ -119,7 +118,7 @@ export default function AIExplanation({
             fontFamily: 'var(--font-mono)',
           }}
         >
-          🤖 AI Explanation
+          💡 Concept Breakdown
         </span>
         <button
           onClick={handleCopy}
@@ -143,33 +142,25 @@ export default function AIExplanation({
         </button>
       </div>
 
-      {/* Lines */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {lines.map((line, i) => (
-          <p
-            key={i}
-            style={{
-              fontSize: 14,
-              lineHeight: 1.7,
-              color:
-                i === 0
-                  ? 'var(--text-muted)' // Why their answer made sense
-                  : i === 1
-                  ? 'var(--text-primary)' // The JS rule
-                  : 'var(--accent)', // Memory hook
-              fontWeight: i === 1 ? 500 : 400,
-              paddingLeft: 16,
-              borderLeft:
-                i === 1
-                  ? '3px solid var(--primary)'
-                  : i === 2
-                  ? '3px solid var(--accent)'
-                  : '3px solid var(--border)',
-            }}
-          >
-            {line}
-          </p>
-        ))}
+      {/* Content */}
+      <div style={{ 
+        fontSize: 15, 
+        lineHeight: 1.7, 
+        color: 'var(--text-primary)', 
+        paddingLeft: 16, 
+        borderLeft: '3px solid var(--primary)',
+        fontFamily: 'var(--font-sans)'
+      }}>
+        <ReactMarkdown
+          components={{
+            p: ({ node, ...props }) => <p style={{ margin: '0 0 12px 0' }} {...props} />,
+            code: ({ node, ...props }) => (
+              <code style={{ background: 'var(--code-bg)', color: 'var(--primary)', padding: '2px 6px', borderRadius: 4, fontFamily: 'var(--font-mono)', fontSize: '0.9em' }} {...props} />
+            )
+          }}
+        >
+          {explanation}
+        </ReactMarkdown>
       </div>
     </motion.div>
   )

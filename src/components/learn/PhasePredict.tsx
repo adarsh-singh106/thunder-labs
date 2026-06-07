@@ -3,8 +3,6 @@ import { useSound } from '../../hooks/useSound'
 import { motion } from 'framer-motion'
 import { CheckCircle2, XCircle, PartyPopper } from 'lucide-react'
 import type { Phase } from '../../data/types'
-import { useGroq } from '../../hooks/useGroq'
-import { useUserStore } from '../../store/useUserStore'
 import { useProgressStore } from '../../store/useProgressStore'
 import AIExplanation from './AIExplanation'
 import Button from '../ui/Button'
@@ -20,21 +18,22 @@ export default function PhasePredict({
   subtopicId,
   onNext,
 }: PhasePredictProps) {
+  const [currentIdx, setCurrentIdx] = useState(0)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null)
   const [showConfetti, setShowConfetti] = useState(false)
-  const { explanation, loading, error, fetchExplanation, reset } = useGroq()
-  const { knownLanguage } = useUserStore()
   const { markComplete, markMCQResult } = useProgressStore()
   const { playSound } = useSound()
 
-  const mcq = phase.mcq
-  if (!mcq) return null
+  const mcqs = phase.mcqs || []
+  const currentMcq = mcqs[currentIdx]
+
+  if (!mcqs || mcqs.length === 0) return <div style={{ color: 'var(--text-muted)' }}>No prediction task available.</div>
 
   const handleSelect = (optionId: string) => {
     if (isCorrect) return // Already answered correctly
 
-    const option = mcq.options.find((o) => o.id === optionId)
+    const option = currentMcq.options.find((o) => o.id === optionId)
     if (!option) return
 
     setSelectedId(optionId)
@@ -42,7 +41,6 @@ export default function PhasePredict({
     if (option.isCorrect) {
       setIsCorrect(true)
       setShowConfetti(true)
-      markComplete(subtopicId)
       markMCQResult(subtopicId, true)
       playSound('success')
       setTimeout(() => setShowConfetti(false), 3000)
@@ -50,47 +48,81 @@ export default function PhasePredict({
       setIsCorrect(false)
       markMCQResult(subtopicId, false)
       playSound('pop')
-      const correctOption = mcq.options.find((o) => o.isCorrect)
-      fetchExplanation({
-        concept: mcq.concept,
-        codeSnippet: mcq.codeSnippet,
-        correctAnswer: correctOption?.label || '',
-        userAnswer: option.label,
-        knownLanguage: knownLanguage || 'Python',
-      })
     }
   }
 
   const handleRetry = () => {
     setSelectedId(null)
     setIsCorrect(null)
-    reset()
+  }
+
+  const handleNextBtn = () => {
+    if (currentIdx < mcqs.length - 1) {
+      setCurrentIdx(currentIdx + 1)
+      setSelectedId(null)
+      setIsCorrect(null)
+    } else {
+      markComplete(subtopicId)
+      onNext()
+    }
   }
 
   return (
     <motion.div
+      key={currentIdx}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
+      {/* Progress Timeline Header for MCQs */}
+      {mcqs.length > 1 && (
+        <div style={{ paddingBottom: 24, borderBottom: '1px solid var(--border)', marginBottom: 24 }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 16 }}>
+            Question {Math.min(currentIdx + 1, mcqs.length)} of {mcqs.length}
+          </div>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: 2, background: 'var(--border)', transform: 'translateY(-50%)', zIndex: 0 }} />
+            <div style={{ position: 'absolute', top: '50%', left: 0, height: 2, background: 'var(--primary)', transform: 'translateY(-50%)', zIndex: 0, width: `${(Math.min(currentIdx, mcqs.length - 1) / (mcqs.length - 1)) * 100}%`, transition: 'width 0.4s ease' }} />
+            {mcqs.map((_, i) => {
+              const isPast = i < currentIdx
+              const isActive = i === currentIdx
+              return (
+                <div key={i} style={{
+                  position: 'relative', zIndex: 1, width: 24, height: 24, borderRadius: '50%',
+                  background: isPast ? 'var(--success)' : isActive ? 'var(--primary)' : 'var(--bg-surface)',
+                  border: `2px solid ${isPast ? 'var(--success)' : isActive ? 'var(--primary)' : 'var(--border)'}`,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  transition: 'all 0.3s ease', boxShadow: isActive ? '0 0 10px rgba(99, 102, 241, 0.4)' : 'none'
+                }}>
+                  {isPast && <CheckCircle2 size={12} color="#fff" />}
+                  {isActive && <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff' }} />}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Code snippet */}
-      <div
-        style={{
-          background: 'var(--code-bg)',
-          border: '1px solid var(--code-border)',
-          borderRadius: 'var(--radius-md)',
-          padding: '20px 24px',
-          fontFamily: 'var(--font-mono)',
-          fontSize: 14,
-          lineHeight: 1.7,
-          color: 'var(--text-primary)',
-          whiteSpace: 'pre',
-          overflowX: 'auto',
-          marginBottom: 24,
-        }}
-      >
-        {mcq.codeSnippet}
-      </div>
+      {currentMcq.codeSnippet && (
+        <div
+          style={{
+            background: 'var(--code-bg)',
+            border: '1px solid var(--code-border)',
+            borderRadius: 'var(--radius-md)',
+            padding: '20px 24px',
+            fontFamily: 'var(--font-mono)',
+            fontSize: 14,
+            lineHeight: 1.7,
+            color: 'var(--text-primary)',
+            whiteSpace: 'pre',
+            overflowX: 'auto',
+            marginBottom: 24,
+          }}
+        >
+          {currentMcq.codeSnippet}
+        </div>
+      )}
 
       {/* Question */}
       <h3
@@ -101,12 +133,12 @@ export default function PhasePredict({
           marginBottom: 20,
         }}
       >
-        {mcq.question}
+        {currentMcq.question}
       </h3>
 
       {/* Options */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 24 }}>
-        {mcq.options.map((option) => {
+        {currentMcq.options.map((option: { id: string; isCorrect: boolean; label: string }) => {
           let borderColor = 'var(--border)'
           let bgColor = 'var(--bg-surface)'
           let textColor = 'var(--text-primary)'
@@ -232,31 +264,23 @@ export default function PhasePredict({
               Correct! 🎉
             </p>
             <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
-              You nailed it. Moving on to the next subtopic.
+              {currentMcq.explanation}
             </p>
           </div>
         </motion.div>
       )}
 
-      {/* Wrong answer — AI Explanation */}
       {isCorrect === false && (
-        <AIExplanation
-          explanation={explanation}
-          loading={loading}
-          error={error || null}
-        />
+        <AIExplanation explanation={currentMcq.explanation} loading={false} error={null} />
       )}
 
-      {/* Actions */}
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 20 }}>
         {isCorrect === false && (
-          <Button variant="ghost" onClick={handleRetry}>
-            Try Again
-          </Button>
+          <Button variant="ghost" onClick={handleRetry}>Try Again</Button>
         )}
-        {isCorrect && (
-          <Button onClick={onNext}>
-            Next Subtopic →
+        {isCorrect !== null && (
+          <Button onClick={handleNextBtn}>
+            {currentIdx < mcqs.length - 1 ? 'Next Question →' : 'Complete Topic →'}
           </Button>
         )}
       </div>

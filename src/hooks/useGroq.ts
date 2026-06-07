@@ -26,11 +26,32 @@ export function useGroq() {
     }
   }
 
+  const fetchTaskHelp = async (
+    params: Parameters<typeof import('../lib/groq').getTaskHintOrExplanation>[0]
+  ) => {
+    setLoading(true)
+    setError(null)
+    setExplanation(null)
+    try {
+      const { getTaskHintOrExplanation } = await import('../lib/groq')
+      const result = await getTaskHintOrExplanation(params)
+      setExplanation(result)
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message
+          : 'Could not load hint/explanation. Check your API key.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const reset = () => {
     setExplanation(null)
     setError(null)
     setLoading(false)
   }
 
-  return { explanation, loading, error, fetchExplanation, reset }
+  return { explanation, loading, error, fetchExplanation, fetchTaskHelp, reset }
 }

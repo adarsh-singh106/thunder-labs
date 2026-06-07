@@ -75,7 +75,6 @@ export default function Learn() {
           {/* Overall Progress */}
           <div
             style={{
-              display: 'flex',
               alignItems: 'center',
               gap: 16,
               background: 'var(--bg-elevated)',
